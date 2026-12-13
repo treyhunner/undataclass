@@ -35,6 +35,24 @@ class TestUndataclass(unittest.TestCase):
         """Tests dataclass inheritance and lambda factories."""
         self.validate("inheritance")
 
+    def test_hash_respects_field_options(self):
+        code = """
+from dataclasses import dataclass, field
+
+@dataclass(frozen=True)
+class Item:
+    name: str
+    labels: list[str] = field(hash=False)
+    code: int = field(compare=False, hash=True)
+"""
+        original = {}
+        converted = {}
+        exec(code, original)
+        exec(undataclass(code), converted)
+        reference = original["Item"]("book", ["sale"], 17)
+        transformed = converted["Item"]("book", ["sale"], 17)
+        self.assertEqual(hash(transformed), hash(reference))
+
     def test_with_functions_and_regular_class(self):
         """Tests non-dataclass and also regular methods."""
         self.validate("with_functions_and_regular_class")
