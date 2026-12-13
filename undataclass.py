@@ -206,7 +206,7 @@ def make_hash(fields):
     self_tuple = attr_tuple("self", [
         f
         for f in fields
-        if f.compare
+        if (f.compare if f.hash is None else f.hash)
     ])
     return dedent(f"""
         def __hash__(self):
